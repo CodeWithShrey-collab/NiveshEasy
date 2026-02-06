@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+    <title>NiveshEasy - Safe & Simple Micro-Investing</title>
+    <!-- Tailwind CSS for utility-first styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons for consistent UI iconography -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Modern typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #F5F7FA;
+            min-height: 100vh;
+            height: auto;
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        html {
+            height: -webkit-fill-available;
+        }
+
+        html, body {
+            overscroll-behavior: none;
+        }
+
+        /* SPA Page Transition and Scroll Control */
+        .page-content {
+            display: none;
+            height: auto;
+        }
+        .page-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        #page-options,
+        #page-market,
+        #page-learn,
+        #page-portfolio {
+            min-height: auto;
+            height: auto;
+            overflow-y: visible;
+            padding-bottom: 140px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Custom scrollbar for desktop elegance */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        
+        .active-nav-desktop {
+            background-color: #eff6ff;
+            color: #1F3C88;
+            font-weight: 700;
+        }
+        
+        /* Mobile Active Highlight */
+        .active-nav-mobile {
+            color: #1F3C88 !important;
+            background-color: #eff6ff;
+            border-radius: 1.25rem;
+            padding: 10px 14px;
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px -6px rgba(31, 60, 136, 0.15);
+        }
+
+        .no-select {
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+
+        /* Achievement Badge Styling */
+        .badge-locked { filter: grayscale(1); opacity: 0.3; }
+        .badge-unlocked {
+            filter: none;
+            opacity: 1;
+            transform: scale(1.05);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Market Simulation Pulse */
+        .market-pulse { animation: pulse-green 2.5s infinite; }
+        @keyframes pulse-green {
+            0% { opacity: 0.4; transform: scale(0.9); }
+            50% { opacity: 1; transform: scale(1.1); }
+            100% { opacity: 0.4; transform: scale(0.9); }
+        }
+
+        /* Chart Segment Dynamics */
+        .chart-segment { transition: width 0.8s cubic-bezier(0.65, 0, 0.35, 1); }
+
+        /* Sentiment Gauge Styles */
+        .sentiment-bar {
+            height: 10px;
+            background: linear-gradient(to right, #EF4444, #F59E0B, #10B981);
+            border-radius: 99px;
+            position: relative;
+        }
+        .sentiment-needle {
+            width: 4px;
+            height: 18px;
+            background: #1F3C88;
+            position: absolute;
+            top: -4px;
+            left: 50%;
+            border-radius: 99px;
+            transition: left 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .shimmer {
+            background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+            background-size: 200% 100%;
+            animation: shimmer-load 1.5s infinite linear;
+        }
+
+        @keyframes shimmer-load {
+            from { background-position: 200% 0; }
+            to { background-position: -200% 0; }
+        }
+
+        .hero-gradient {
+            background: radial-gradient(circle at top right, rgba(31, 60, 136, 0.08), transparent),
+                        radial-gradient(circle at bottom left, rgba(46, 204, 113, 0.05), transparent);
+        }
+
+        /* Account Menu Animation */
+        #user-dropdown.show {
+            display: block;
+            animation: dropdownFadeIn 0.2s ease-out;
+        }
+
+        @keyframes dropdownFadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Custom Modal Animation */
+        .modal-container {
+            animation: modalFadeIn 0.2s ease-out;
+        }
+        .modal-content {
+            animation: modalSlideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes modalSlideUp {
+            from { opacity: 0; transform: translateY(20px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+    </style>
+</head>
+<body class="min-h-screen no-select antialiased">
+
+    <!-- Notification Toast -->
+    <div id="notification-toast" class="hidden fixed top-6 left-1/2 -translate-x-1/2 bg-gray-900 text-white px-6 py-3.5 rounded-2xl text-sm font-bold shadow-2xl flex items-center gap-3 z-[2000] fade-in w-[90%] sm:w-auto">
+        <i data-lucide="info" class="text-blue-400 w-5 h-5"></i>
+        <span id="notification-text">Message</span>
+    </div>
+
+    <!-- CUSTOM CONFIRMATION MODAL -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-[3000] flex items-center justify-center p-6 modal-container">
+        <div class="absolute inset-0 bg-gray-900/40 backdrop-blur-sm" onclick="closeCustomModal()"></div>
+        <div class="relative bg-white w-full max-w-sm rounded-[2.5rem] p-8 space-y-6 shadow-2xl modal-content">
+            <div class="text-center space-y-3">
+                <div id="modal-icon-container" class="w-16 h-16 rounded-3xl flex items-center justify-center mx-auto mb-4">
+                    <i id="modal-icon" data-lucide="help-circle" class="w-8 h-8"></i>
+                </div>
+                <h3 id="modal-title" class="text-2xl font-black text-gray-900 tracking-tight">Are you sure?</h3>
+                <p id="modal-desc" class="text-gray-500 font-medium leading-relaxed">Please confirm your action to proceed.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-2">
+                <button onclick="closeCustomModal()" class="py-4 rounded-2xl bg-gray-100 text-gray-600 font-bold active:scale-95 transition-all" data-i18n="no">Cancel</button>
+                <button id="modal-confirm-btn" class="py-4 rounded-2xl text-white font-bold active:scale-95 transition-all">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 0. LANDING PAGE SECTION -->
+    <section id="landing-page" class="relative min-h-screen bg-white">
+        <!-- Landing Nav -->
+        <nav class="flex items-center justify-between px-6 py-6 max-w-7xl mx-auto">
+            <div class="flex items-center gap-2 text-[#1F3C88]">
+                <div class="bg-[#1F3C88] p-2 rounded-xl text-white">
+                    <i data-lucide="shield-check" class="w-6 h-6"></i>
+                </div>
+                <span class="text-xl font-black tracking-tighter">NiveshEasy</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="toggleLanguage()" class="text-xs font-bold text-gray-500 uppercase tracking-widest hover:text-[#1F3C88] transition-colors" id="landing-lang-btn">हिंदी</button>
+                <button onclick="showLoginPage()" class="bg-[#1F3C88] text-white px-6 py-2.5 rounded-xl font-bold text-sm shadow-lg shadow-blue-900/20 active:scale-95 transition-all" data-i18n="start_btn">Get Started</button>
+            </div>
+        </nav>
+
+        <!-- Hero -->
+        <div class="hero-gradient pt-12 pb-24 px-6 text-center">
+            <div class="max-w-4xl mx-auto space-y-8">
+                <div class="inline-flex items-center gap-2 bg-blue-50 text-[#1F3C88] px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest border border-blue-100">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
+                    </span>
+                    <span data-i18n="landing_tag">Bharat's Leading Learning Platform</span>
+                </div>
+                <h1 class="text-5xl sm:text-7xl font-black text-gray-900 leading-[1.1] tracking-tighter">
+                    <span data-i18n="landing_hero_1">Build your future,</span><br/>
+                    <span class="text-[#1F3C88]" data-i18n="landing_hero_2">₹10 at a time.</span>
+                </h1>
+                <p class="text-lg sm:text-xl text-gray-500 font-medium max-w-2xl mx-auto leading-relaxed" data-i18n="landing_hero_desc">
+                    Master the markets with our zero-risk simulator. Learn micro-investing fundamentals designed specifically for beginners.
+                </p>
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+                    <button onclick="showLoginPage()" class="w-full sm:w-auto bg-[#1F3C88] text-white px-10 py-5 rounded-2xl font-black text-lg shadow-2xl shadow-blue-900/30 hover:bg-blue-800 transition-all active:scale-95" data-i18n="start_btn">
+                        Start My Journey
+                    </button>
+                    <div class="flex items-center gap-2 px-6 py-4 text-gray-400 font-bold text-sm">
+                        <i data-lucide="shield-check" class="w-5 h-5 text-green-500"></i>
+                        <span data-i18n="no_risk">100% Risk Free Demo</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Grid -->
+        <div class="max-w-7xl mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="p-8 bg-gray-50 rounded-[2.5rem] border border-gray-100">
+                <div class="bg-blue-100 w-12 h-12 rounded-2xl flex items-center justify-center text-[#1F3C88] mb-6">
+                    <i data-lucide="line-chart" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-black text-xl text-gray-900 mb-2" data-i18n="landing_feat_1">Real-Time Data</h3>
+                <p class="text-sm text-gray-500 font-medium leading-relaxed" data-i18n="landing_feat_1_desc">Practice with simulated live feeds for Gold, Stocks, and Funds.</p>
+            </div>
+            <div class="p-8 bg-gray-50 rounded-[2.5rem] border border-gray-100">
+                <div class="bg-green-100 w-12 h-12 rounded-2xl flex items-center justify-center text-green-700 mb-6">
+                    <i data-lucide="book-open" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-black text-xl text-gray-900 mb-2" data-i18n="landing_feat_2">Knowledge Hub</h3>
+                <p class="text-sm text-gray-500 font-medium leading-relaxed" data-i18n="landing_feat_2_desc">Bite-sized lessons and quizzes to build your financial confidence.</p>
+            </div>
+            <div class="p-8 bg-gray-50 rounded-[2.5rem] border border-gray-100">
+                <div class="bg-orange-100 w-12 h-12 rounded-2xl flex items-center justify-center text-orange-700 mb-6">
+                    <i data-lucide="award" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-black text-xl text-gray-900 mb-2" data-i18n="landing_feat_3">Achievement Badges</h3>
+                <p class="text-sm text-gray-500 font-medium leading-relaxed" data-i18n="landing_feat_3_desc">Earn rewards and track your progress as you become a pro investor.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 1. LOGIN PAGE SECTION -->
+    <section id="login-page" class="hidden fixed inset-0 z-[500] bg-[#F5F7FA] flex flex-col items-center justify-center p-6">
+        <button onclick="showLandingPage()" class="absolute top-8 left-8 p-3 bg-white rounded-2xl shadow-sm text-gray-400 hover:text-[#1F3C88] transition-all">
+            <i data-lucide="arrow-left" class="w-6 h-6"></i>
+        </button>
+        <div class="w-full max-w-sm text-center space-y-8 bg-white p-8 sm:p-10 rounded-[2.5rem] shadow-2xl border border-gray-100">
+            <div class="flex flex-col items-center">
+                <div class="bg-[#1F3C88] p-4 rounded-3xl mb-5 text-white shadow-lg shadow-blue-900/20">
+                    <i data-lucide="shield-check" class="w-10 h-10 sm:w-12 sm:h-12"></i>
+                </div>
+                <h1 class="text-3xl font-extrabold text-[#1F3C88] tracking-tight">NiveshEasy</h1>
+                <p class="text-gray-500 mt-2 font-semibold text-sm" data-i18n="login_tagline">Safe & Simple Micro-Investing</p>
+            </div>
+
+            <form id="login-form" class="space-y-4">
+                <div class="text-left">
+                    <label class="text-xs font-bold text-gray-500 ml-1 uppercase tracking-wider" data-i18n="full_name">Full Name</label>
+                    <input 
+                        type="text"
+                        id="user-name-input"
+                        required
+                        autocomplete="name"
+                        class="w-full p-4 border border-gray-100 rounded-2xl focus:ring-2 focus:ring-[#1F3C88] focus:border-transparent outline-none mt-1.5 bg-gray-50 font-medium transition-all text-base"
+                        placeholder="e.g: Rahul Kumar"
+                    />
+                </div>
+                <button 
+                    type="submit"
+                    class="w-full bg-[#1F3C88] text-white font-bold py-4 rounded-xl shadow-lg hover:bg-blue-900 transition-all active:scale-95 text-lg"
+                    data-i18n="start_btn"
+                >
+                    Start My Journey
+                </button>
+            </form>
+            
+            <div class="pt-4 border-t border-gray-100">
+                <p class="text-[11px] text-gray-400 italic leading-relaxed" data-i18n="disclaimer_note">“This is a demo application. No real money is involved.”</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. MAIN APP LAYOUT -->
+    <div id="app-layout" class="hidden flex-1 flex flex-col lg:flex-row w-full h-full relative overflow-y-auto">
+        
+        <!-- Sidebar (Desktop Only) -->
+        <aside class="hidden lg:flex w-80 bg-white border-r border-gray-100 flex-col p-8 h-full shrink-0">
+            <div class="flex items-center gap-3 mb-12 px-2 text-[#1F3C88]">
+                <i data-lucide="shield-check" class="w-8 h-8"></i>
+                <span class="text-2xl font-black tracking-tighter">NiveshEasy</span>
+            </div>
+            
+            <nav class="flex-1 space-y-1.5">
+                <button onclick="navigate('dashboard')" class="nav-item-desktop w-full flex items-center gap-4 px-6 py-4 rounded-2xl transition-all active-nav-desktop" data-page="dashboard">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span class="font-semibold" data-i18n="nav_home">Home</span>
+                </button>
+                <button onclick="navigate('options')" class="nav-item-desktop w-full flex items-center gap-4 px-6 py-4 rounded-2xl transition-all text-gray-400 hover:bg-gray-50" data-page="options">
+                    <i data-lucide="trending-up" class="w-5 h-5"></i>
+                    <span class="font-semibold" data-i18n="nav_invest">Investments</span>
+                </button>
+                <button onclick="navigate('market')" class="nav-item-desktop w-full flex items-center gap-4 px-6 py-4 rounded-2xl transition-all text-gray-400 hover:bg-gray-50" data-page="market">
+                    <i data-lucide="line-chart" class="w-5 h-5"></i>
+                    <span class="font-semibold" data-i18n="nav_insights">Live Insights</span>
+                </button>
+                <button onclick="navigate('portfolio')" class="nav-item-desktop w-full flex items-center gap-4 px-6 py-4 rounded-2xl transition-all text-gray-400 hover:bg-gray-50" data-page="portfolio">
+                    <i data-lucide="pie-chart" class="w-5 h-5"></i>
+                    <span class="font-semibold" data-i18n="nav_portfolio">Portfolio</span>
+                </button>
+                <button onclick="navigate('learn')" class="nav-item-desktop w-full flex items-center gap-4 px-6 py-4 rounded-2xl transition-all text-gray-400 hover:bg-gray-50" data-page="learn">
+                    <i data-lucide="book-open" class="w-5 h-5"></i>
+                    <span class="font-semibold" data-i18n="nav_knowledge">Knowledge Hub</span>
+                </button>
+            </nav>
+
+            <div class="space-y-2 pt-6 border-t border-gray-50 mt-auto">
+                <button onclick="toggleLanguage()" class="w-full flex items-center gap-4 px-6 py-3.5 rounded-2xl hover:bg-gray-50 text-gray-500 font-bold transition-all">
+                    <i data-lucide="languages" class="w-5 h-5"></i>
+                    <span id="lang-btn-text">हिंदी</span>
+                </button>
+                <button onclick="resetDemo()" class="w-full flex items-center gap-4 px-6 py-3.5 rounded-2xl hover:bg-orange-50 text-orange-600 font-bold transition-all">
+                    <i data-lucide="refresh-ccw" class="w-5 h-5 text-orange-400"></i>
+                    <span data-i18n="reset_btn">Reset Demo Account</span>
+                </button>
+                <button onclick="logout()" class="w-full flex items-center gap-4 px-6 py-4 rounded-2xl text-red-500 hover:bg-red-50 font-bold transition-all">
+                    <i data-lucide="log-out" class="w-5 h-5"></i>
+                    <span data-i18n="nav_logout">Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Wrapper -->
+        <div class="flex-1 flex flex-col min-w-0 h-full relative overflow-y-auto">
+            <!-- Global App Header -->
+            <header class="h-20 sm:h-24 flex items-center justify-between px-6 sm:px-10 lg:px-12 bg-white/90 backdrop-blur-xl sticky top-0 z-50 border-b border-gray-100 shrink-0">
+                <div class="flex items-center gap-4">
+                    <button onclick="toggleLanguage()" class="lg:hidden p-2.5 bg-gray-100 rounded-xl text-xs font-black shadow-sm" id="mobile-lang-btn">HI</button>
+                    <h2 id="page-title-header" class="text-xl sm:text-2xl font-extrabold text-gray-900 tracking-tight">Home</h2>
+                </div>
+                <div class="flex items-center gap-3 sm:gap-6">
+                    <div class="text-right hidden sm:block">
+                        <p class="text-[10px] uppercase font-black text-gray-400 tracking-widest" data-i18n="balance_label">Demo Balance</p>
+                        <p class="text-xl font-extrabold text-[#2ECC71]">₹<span class="user-balance-text">1,000</span></p>
+                    </div>
+                    
+                    <!-- ACCOUNT MENU -->
+                    <div class="relative">
+                        <button onclick="toggleUserMenu(event)" id="account-trigger" class="flex items-center gap-3 group focus:outline-none">
+                            <div id="user-avatar" class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-blue-100 text-[#1F3C88] flex items-center justify-center font-black text-lg border-4 border-white shadow-md group-hover:scale-105 transition-all">U</div>
+                        </button>
+                        
+                        <!-- Profile Dropdown -->
+                        <div id="user-dropdown" class="hidden absolute right-0 mt-3 w-64 bg-white rounded-[2rem] shadow-[0_20px_50px_-15px_rgba(0,0,0,0.15)] border border-gray-100 py-3 z-[100] overflow-hidden">
+                            <div class="px-6 py-4 border-b border-gray-50 mb-2">
+                                <p class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1">Active User</p>
+                                <p id="dropdown-user-name" class="font-extrabold text-gray-900 truncate text-lg">Investor</p>
+                            </div>
+                            <div class="space-y-1">
+                                <button onclick="toggleLanguage(); closeUserMenu()" class="w-full flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition-colors group">
+                                    <div class="flex items-center gap-3">
+                                        <div class="bg-gray-100 p-2 rounded-xl text-gray-500 group-hover:bg-blue-100 group-hover:text-blue-600 transition-colors">
+                                            <i data-lucide="languages" class="w-4 h-4"></i>
+                                        </div>
+                                        <span class="text-sm font-bold text-gray-600" id="dropdown-lang-text">Switch to Hindi</span>
+                                    </div>
+                                    <i data-lucide="chevron-right" class="w-4 h-4 text-gray-300"></i>
+                                </button>
+                                
+                                <button onclick="resetDemo(); closeUserMenu()" class="w-full flex items-center justify-between px-6 py-4 hover:bg-orange-50 transition-colors group">
+                                    <div class="flex items-center gap-3">
+                                        <div class="bg-orange-100 p-2 rounded-xl text-orange-600">
+                                            <i data-lucide="refresh-ccw" class="w-4 h-4"></i>
+                                        </div>
+                                        <span class="text-sm font-bold text-orange-600" data-i18n="reset_btn">Reset Demo</span>
+                                    </div>
+                                </button>
+
+                                <button onclick="logout(); closeUserMenu()" class="w-full flex items-center justify-between px-6 py-4 hover:bg-red-50 transition-colors group">
+                                    <div class="flex items-center gap-3">
+                                        <div class="bg-red-100 p-2 rounded-xl text-red-600">
+                                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                                        </div>
+                                        <span class="text-sm font-bold text-red-600" data-i18n="nav_logout">Logout</span>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main id="main-content-scroll" class="flex-1 overflow-y-auto relative">
+                
+                <!-- 1. DASHBOARD PAGE -->
+                <div id="page-dashboard" class="page-content active p-6 sm:p-10 space-y-6">
+                    <div class="bg-[#1F3C88] text-white p-8 sm:p-10 rounded-[2.5rem] shadow-2xl relative overflow-hidden">
+                        <div class="relative z-10 flex flex-col gap-6">
+                            <div>
+                                <p class="text-blue-300 text-sm font-semibold mb-1" data-i18n="welcome_back">Welcome,</p>
+                                <h2 id="user-display-name" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Investor</h2>
+                            </div>
+                            <div class="bg-white/10 backdrop-blur-md p-6 rounded-[2rem] border border-white/10 shadow-inner">
+                                <p class="text-[10px] uppercase font-black text-blue-200 mb-1.5 tracking-widest" data-i18n="balance_label">Demo Balance</p>
+                                <h3 class="text-4xl sm:text-5xl font-black">₹<span class="user-balance-text">1,000</span></h3>
+                                <div class="grid grid-cols-2 gap-4 mt-8 pt-6 border-t border-white/10 relative">
+                                    <div class="text-left border-r border-white/5">
+                                        <p class="text-[10px] font-bold text-blue-200 uppercase tracking-widest" data-i18n="invested_label">Invested</p>
+                                        <p class="font-extrabold text-lg">₹<span id="user-invested-text">0</span></p>
+                                    </div>
+                                    <div class="text-right pl-4">
+                                        <p class="text-[10px] font-bold text-blue-200 uppercase tracking-widest" data-i18n="returns_label">Returns</p>
+                                        <p class="font-extrabold text-lg text-[#2ECC71]">+<span id="user-profit-text">0.00</span></p>
+                                    </div>
+                                    <div class="absolute -bottom-2 left-0 right-0 text-center opacity-40">
+                                        <span class="text-[8px] font-bold uppercase tracking-[0.2em]" data-i18n="simulated_portfolio_label">Simulated Portfolio</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <i data-lucide="shield" class="absolute -right-12 -bottom-12 w-64 h-64 text-white opacity-[0.03]"></i>
+                    </div>
+
+                    <p class="text-xs sm:text-sm text-gray-500 italic text-center px-6 leading-relaxed" data-i18n="practice_note">
+                        This platform helps users practice investing safely before using real apps.
+                    </p>
+
+                    <!-- Market Status Bar -->
+                    <div onclick="navigate('market')" class="flex flex-col gap-2 p-5 bg-white border border-gray-100 rounded-[1.75rem] shadow-sm cursor-pointer hover:shadow-md transition-all active:scale-[0.98]">
+                        <div class="w-full flex justify-between items-center">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-2.5 h-2.5 bg-green-500 rounded-full market-pulse shadow-sm shadow-green-500/50"></div>
+                                <span class="text-xs font-extrabold text-gray-900 uppercase tracking-tighter" data-i18n="market_sim_live">Live Market Updates</span>
+                            </div>
+                            <div id="market-trend" class="flex items-center gap-1.5 text-[#2ECC71] font-black text-sm">
+                                <i data-lucide="trending-up" class="w-4 h-4"></i>
+                                <span>+0.02%</span>
+                            </div>
+                        </div>
+                        <span class="text-[9px] text-gray-400 font-bold uppercase tracking-widest" data-i18n="live_data_label">Live Market Data (Educational Use)</span>
+                    </div>
+
+                    <!-- Achievements Bar -->
+                    <div class="bg-white p-6 rounded-[1.75rem] border border-gray-100 shadow-sm">
+                        <h4 class="text-xs font-black text-gray-400 uppercase tracking-widest mb-5" data-i18n="achievements_title">Achievements</h4>
+                        <div class="flex justify-between items-center">
+                            <div id="badge-first-step" class="badge-locked flex flex-col items-center gap-2">
+                                <div class="bg-blue-50 p-4 rounded-2xl text-blue-600"><i data-lucide="star" class="w-5 h-5"></i></div>
+                                <span class="text-[9px] font-black text-gray-500 uppercase" data-i18n="badge_first">Pioneer</span>
+                            </div>
+                            <div id="badge-knowledge" class="badge-locked flex flex-col items-center gap-2">
+                                <div class="bg-orange-100 p-4 rounded-2xl text-orange-600"><i data-lucide="book-open" class="w-5 h-5"></i></div>
+                                <span class="text-[9px] font-black text-gray-500 uppercase" data-i18n="badge_knowledge">Scholar</span>
+                            </div>
+                            <div id="badge-wealth" class="badge-locked flex flex-col items-center gap-2">
+                                <div class="bg-green-100 p-4 rounded-2xl text-green-600"><i data-lucide="trending-up" class="w-5 h-5"></i></div>
+                                <span class="text-[9px] font-black text-gray-500 uppercase" data-i18n="badge_wealth">Wealthy</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <button onclick="navigate('options')" class="w-full bg-[#1F3C88] text-white p-6 rounded-[1.75rem] shadow-xl shadow-blue-900/10 font-black flex items-center justify-center gap-3 active:scale-95 transition-all text-lg">
+                            <i data-lucide="trending-up" class="w-6 h-6"></i> <span data-i18n="btn_invest_now">Invest Now</span>
+                        </button>
+                        <button onclick="resetDemo()" class="w-full py-4 text-orange-600 font-bold border-2 border-orange-100 rounded-[1.75rem] active:scale-95 transition-all flex items-center justify-center gap-2 text-sm bg-orange-50/30">
+                             <i data-lucide="refresh-ccw" class="w-4 h-4"></i>
+                             <span data-i18n="reset_btn">Reset Demo Account</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. MARKET PAGE -->
+                <div id="page-market" class="page-content hidden p-6 sm:p-10 space-y-8 max-w-5xl mx-auto">
+                    <div class="bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-sm space-y-8">
+                        <div class="flex justify-between items-start">
+                            <div class="space-y-2">
+                                <h3 class="text-xl font-black text-[#1F3C88] tracking-tight" data-i18n="sentiment_title">Market Sentiment</h3>
+                                <p class="text-xs text-gray-400 font-bold tracking-wide uppercase" data-i18n="sentiment_desc">Real-Time Risk appetite</p>
+                            </div>
+                            <div class="flex flex-col items-end gap-2">
+                                <button onclick="updateMarketData()" class="p-3 bg-gray-50 hover:bg-gray-100 rounded-2xl transition-all active:rotate-180" id="refresh-btn">
+                                    <i data-lucide="refresh-cw" class="w-5 h-5 text-[#1F3C88]"></i>
+                                </button>
+                                <span id="last-updated-text" class="text-[8px] font-black text-gray-300 uppercase tracking-widest">Updating...</span>
+                            </div>
+                        </div>
+                        <div class="sentiment-bar">
+                            <div id="sentiment-needle" class="sentiment-needle"></div>
+                        </div>
+                        <div class="flex justify-between text-[10px] font-black uppercase tracking-tighter">
+                            <span class="text-red-500" data-i18n="fear">Extreme Fear</span>
+                            <span class="text-orange-500" data-i18n="neutral">Neutral</span>
+                            <span class="text-green-500" data-i18n="greed">Extreme Greed</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-5">
+                        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center px-2 gap-2">
+                            <div class="flex flex-col">
+                                <h3 class="text-lg font-black text-gray-900 tracking-tight" data-i18n="live_ticker">Market Performance</h3>
+                                <p class="text-[10px] text-orange-600 font-black uppercase tracking-wider" data-i18n="edu_use_label">For Educational Use Only</p>
+                            </div>
+                            <span class="text-[9px] text-gray-400 font-bold uppercase tracking-widest" data-i18n="live_data_label">Live Market Data (Educational Use)</span>
+                        </div>
+                        <div id="market-ticker-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <!-- Data Injected -->
+                        </div>
+                    </div>
+
+                    <div class="bg-[#1F3C88] p-8 rounded-[2.5rem] text-white relative overflow-hidden">
+                        <div class="relative z-10 space-y-6">
+                            <div class="flex items-center justify-between border-b border-white/10 pb-4">
+                                <div class="flex items-center gap-3">
+                                    <i data-lucide="radio" class="text-red-400 w-5 h-5 animate-pulse"></i>
+                                    <h3 class="text-lg font-black uppercase tracking-widest" data-i18n="market_news">Live Feed</h3>
+                                </div>
+                                <span class="text-[8px] text-white/30 font-bold uppercase tracking-[0.2em]" data-i18n="live_data_label">Real-Time Data</span>
+                            </div>
+                            <div id="news-feed" class="space-y-6 min-h-[150px]">
+                                <!-- News Injected -->
+                            </div>
+                        </div>
+                        <i data-lucide="globe" class="absolute -right-10 -bottom-10 w-48 h-48 text-white opacity-[0.03]"></i>
+                    </div>
+                </div>
+
+                <!-- 3. PORTFOLIO PAGE -->
+                <div id="page-portfolio" class="page-content hidden p-6 sm:p-10 space-y-8">
+                    <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-4">
+                        <h2 class="text-2xl font-black text-[#1F3C88] tracking-tight" data-i18n="portfolio_title">My Portfolio</h2>
+                        <span class="text-[9px] text-gray-400 font-black uppercase tracking-[0.2em] bg-gray-100 px-3 py-1.5 rounded-full" data-i18n="simulated_portfolio_label">Simulated Account</span>
+                    </div>
+                    
+                    <div id="portfolio-empty" class="hidden flex flex-col items-center justify-center py-20 text-center bg-white rounded-[2.5rem] border border-gray-100 shadow-sm px-8">
+                        <div class="bg-gray-50 p-10 rounded-full mb-8 text-gray-300">
+                            <i data-lucide="pie-chart" class="w-16 h-16"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-gray-700 max-w-xs mx-auto leading-relaxed" data-i18n="no_investments">
+                            You haven’t made any investments yet. Start with ₹10 to learn.
+                        </h3>
+                        <button onclick="navigate('options')" class="bg-[#1F3C88] text-white px-12 py-4 rounded-[1.5rem] font-black shadow-lg mt-10 active:scale-95 transition-all text-sm uppercase tracking-wider" data-i18n="explore_btn">Explore Options</button>
+                    </div>
+
+                    <div id="portfolio-data" class="space-y-8">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-white p-8 rounded-[2rem] shadow-sm border border-gray-100 flex justify-between items-center transition-all hover:shadow-md">
+                                <div class="space-y-1">
+                                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]" data-i18n="est_portfolio_val">Total Value</p>
+                                    <h3 class="text-3xl font-black text-[#1F3C88]">₹<span id="port-total-value">0.00</span></h3>
+                                </div>
+                                <div class="text-right space-y-1">
+                                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]" data-i18n="growth_label">Total Growth</p>
+                                    <p class="text-2xl font-black text-[#2ECC71]">+<span id="port-total-profit">0.00</span></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm">
+                            <h4 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-6" data-i18n="distribution_label">Portfolio Split</h4>
+                            <div id="distribution-bar" class="w-full h-10 bg-gray-100 rounded-full flex overflow-hidden shadow-inner"></div>
+                            <div id="distribution-legend" class="flex flex-wrap gap-5 mt-6 text-[10px] font-black text-gray-500 uppercase tracking-wider"></div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center px-2">
+                                <h4 class="font-black text-[#1F3C88] text-lg tracking-tight flex items-center gap-2"><i data-lucide="history" class="w-5 h-5 text-gray-400"></i> <span data-i18n="active_log">Investment Log</span></h4>
+                                <span class="text-[8px] text-gray-400 font-bold uppercase tracking-widest" data-i18n="simulated_portfolio_label">Educational Use</span>
+                            </div>
+                            <div id="investment-list" class="grid grid-cols-1 md:grid-cols-2 gap-5 pb-12"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. LEARN PAGE -->
+                <div id="page-learn" class="page-content hidden p-6 sm:p-10 space-y-12 max-w-5xl mx-auto">
+                    <div class="bg-gradient-to-br from-[#1F3C88] to-blue-900 p-10 rounded-[3rem] text-white relative overflow-hidden shadow-2xl">
+                        <div class="relative z-10 text-center lg:text-left space-y-4">
+                            <h2 class="text-3xl sm:text-4xl font-black tracking-tighter" data-i18n="learn_header_title">Investment Academy</h2>
+                            <p class="text-blue-100 max-w-md font-medium text-base leading-relaxed" data-i18n="learn_header_desc">Learn the fundamentals of wealth building without a single Rupee of risk.</p>
+                            <p class="text-[11px] text-white/40 italic font-bold uppercase tracking-widest pt-2" data-i18n="practice_note">
+                                Practice safely before using real apps.
+                            </p>
+                        </div>
+                        <i data-lucide="book-open" class="absolute -right-12 -bottom-12 w-64 h-64 text-white opacity-[0.05]"></i>
+                    </div>
+                    
+                    <div id="lessons-container" class="grid grid-cols-1 md:grid-cols-2 gap-8 px-2"></div>
+
+                    <div class="space-y-8 px-2">
+                        <h3 class="text-2xl font-black text-[#1F3C88] tracking-tight" data-i18n="school_title">Deep Dive</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div class="bg-blue-50 p-8 rounded-[2.5rem] border border-blue-100 space-y-5 shadow-sm transition-all hover:shadow-md">
+                                <div class="bg-blue-600 text-white w-14 h-14 rounded-[1.25rem] flex items-center justify-center shadow-lg"><i data-lucide="landmark" class="w-7 h-7"></i></div>
+                                <h4 class="text-xl font-bold text-blue-900" data-i18n="fd_lesson_title">Fixed Deposits (FD)</h4>
+                                <p class="text-sm text-blue-800 leading-relaxed font-semibold opacity-80" data-i18n="fd_lesson_content">An FD is like lending money to a bank. In return, the bank guarantees you a fixed interest. It is 100% safe.</p>
+                            </div>
+                            <div class="bg-purple-50 p-8 rounded-[2.5rem] border border-purple-100 space-y-5 shadow-sm transition-all hover:shadow-md">
+                                <div class="bg-purple-600 text-white w-14 h-14 rounded-[1.25rem] flex items-center justify-center shadow-lg"><i data-lucide="pie-chart" class="w-7 h-7"></i></div>
+                                <h4 class="text-xl font-bold text-purple-900" data-i18n="mf_lesson_title">Mutual Funds (MF)</h4>
+                                <p class="text-sm text-purple-800 leading-relaxed font-semibold opacity-80" data-i18n="mf_lesson_content">MFs pool money from many people to buy stocks in top companies. They offer higher growth over time.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-8 sm:p-10 rounded-[3rem] border border-gray-100 shadow-sm overflow-hidden">
+                        <h4 class="text-xl font-black text-[#1F3C88] mb-8 text-center tracking-tight" data-i18n="compare_title">Safety vs Returns</h4>
+                        <div class="overflow-x-auto -mx-4 sm:mx-0">
+                            <table class="w-full text-sm text-left border-separate border-spacing-0">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-5 text-[10px] uppercase font-black text-gray-400 tracking-widest rounded-tl-2xl" data-i18n="th_feature">Metric</th>
+                                        <th class="px-6 py-5 text-xs font-black text-gray-900">Fixed Deposit</th>
+                                        <th class="px-6 py-5 text-xs font-black text-gray-900 rounded-tr-2xl">Mutual Funds</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-50 border-x border-b border-gray-50">
+                                    <tr class="hover:bg-gray-50 transition-colors"><td class="px-6 py-6 font-bold text-gray-900" data-i18n="td_returns">Returns</td><td class="px-6 py-6 text-gray-500 font-medium">Fixed (~5-7%)</td><td class="px-6 py-6 text-gray-500 font-medium">Market-linked</td></tr>
+                                    <tr class="hover:bg-gray-50 transition-colors"><td class="px-6 py-6 font-bold text-gray-900" data-i18n="td_risk">Risk</td><td class="px-6 py-6 text-green-600 font-black" data-i18n="td_zero">Very Low</td><td class="px-6 py-6 text-orange-500 font-black" data-i18n="td_market">Variable</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="quiz-section" class="bg-white p-8 sm:p-10 rounded-[3rem] border border-gray-100 shadow-sm space-y-8">
+                        <div class="flex flex-col sm:flex-row justify-between items-center gap-4">
+                            <div class="flex items-center gap-4">
+                                <div class="bg-orange-100 p-3.5 rounded-2xl text-orange-600 shadow-inner"><i data-lucide="help-circle" class="w-6 h-6"></i></div>
+                                <h3 class="text-xl font-black text-[#1F3C88] tracking-tight" data-i18n="quiz_title">Knowledge Check</h3>
+                            </div>
+                            <span class="bg-green-100 text-green-700 text-[10px] font-black px-5 py-2 rounded-full shadow-sm" data-i18n="quiz_reward_banner">REWARD: ₹50</span>
+                        </div>
+                        <div id="quiz-content" class="space-y-6"></div>
+                    </div>
+
+                    <div class="pt-16 border-t border-gray-100 text-center space-y-4">
+                        <div class="flex items-center justify-center gap-3 text-gray-300">
+                            <i data-lucide="rocket" class="w-5 h-5"></i>
+                            <h4 class="text-xs font-black uppercase tracking-[0.3em]" data-i18n="future_scope_title">Roadmap</h4>
+                        </div>
+                        <p class="text-[11px] text-gray-400 leading-relaxed max-w-sm mx-auto font-medium" data-i18n="future_scope_desc">
+                            In future, this platform can integrate real user accounts, live market APIs, and regulated payment gateways.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 5. INVEST FORM -->
+                <div id="page-invest_form" class="page-content hidden p-6 sm:p-10 overflow-y-auto">
+                    <div class="max-w-xl mx-auto bg-white p-8 sm:p-10 rounded-[3rem] shadow-2xl border border-gray-100 flex flex-col space-y-10">
+                        <div class="flex items-center gap-5">
+                            <button onclick="navigate('options')" class="p-3 bg-gray-50 hover:bg-gray-100 rounded-2xl transition-all shadow-sm"><i data-lucide="arrow-left" class="w-6 h-6 text-gray-600"></i></button>
+                            <h2 class="text-2xl font-black text-[#1F3C88] tracking-tight"><span data-i18n="invest_in">Invest in</span> <span id="form-asset-title" class="text-blue-600">Asset</span></h2>
+                        </div>
+                        
+                        <div class="bg-gray-50 p-8 rounded-[2.5rem] shadow-inner space-y-6">
+                            <div class="flex justify-between items-center">
+                                <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest" data-i18n="available_balance">Balance</span>
+                                <span class="font-black text-[#1F3C88] bg-white px-4 py-1 rounded-full shadow-sm">₹<span class="user-balance-text">1,000</span></span>
+                            </div>
+                            <div class="space-y-3">
+                                <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest" data-i18n="amount_label">Amount (₹)</label>
+                                <div class="flex items-center gap-3 border-b-4 border-[#1F3C88] pb-3">
+                                    <span class="text-4xl font-black text-gray-300">₹</span>
+                                    <input type="number" id="invest-amount-input" class="w-full text-5xl font-black bg-transparent outline-none text-[#1F3C88] placeholder-gray-200" placeholder="10" oninput="updateEstimation()"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-green-50 p-6 rounded-[2rem] flex items-center gap-5 border border-green-100 shadow-sm shadow-green-500/5">
+                            <div class="bg-[#2ECC71] p-3 rounded-2xl text-white shadow-lg shadow-green-500/20"><i data-lucide="trending-up" class="w-6 h-6"></i></div>
+                            <div>
+                                <p class="text-[10px] uppercase font-black text-green-700 opacity-60 tracking-widest mb-0.5" data-i18n="est_value_label">Growth Potential</p>
+                                <p class="text-2xl font-black text-green-700 tracking-tight">₹<span id="estimated-return">0.00</span></p>
+                            </div>
+                        </div>
+
+                        <button onclick="confirmInvestment()" class="w-full bg-[#2ECC71] text-white font-black py-6 rounded-[2rem] shadow-2xl shadow-green-500/10 active:scale-95 transition-all text-xl" data-i18n="confirm_btn">Confirm</button>
+                    </div>
+                </div>
+
+                <!-- 6. OPTIONS -->
+                <div id="page-options" class="page-content hidden p-6 sm:p-10 space-y-8 max-w-5xl mx-auto">
+                    <h2 class="text-2xl font-black text-[#1F3C88] tracking-tight" data-i18n="catalog_title">Investment Catalog</h2>
+                    <div id="catalog-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-max"></div>
+                </div>
+
+            </main>
+        </div>
+
+        <!-- Mobile Global Navigation Bar (Bottom) -->
+        <nav class="lg:hidden fixed bottom-0 left-0 right-0 h-20 bg-white/95 backdrop-blur-xl border-t border-gray-100 px-6 sm:px-12 flex justify-between items-center z-[100] rounded-t-[2.5rem] shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.1)]">
+            <button onclick="navigate('dashboard')" class="nav-item-mobile flex flex-col items-center gap-1 transition-all active-nav-mobile" data-page="dashboard">
+                <i data-lucide="layout-dashboard" class="w-6 h-6"></i>
+            </button>
+            <button onclick="navigate('options')" class="nav-item-mobile flex flex-col items-center gap-1 transition-all text-gray-400" data-page="options">
+                <i data-lucide="trending-up" class="w-6 h-6"></i>
+            </button>
+            <button onclick="navigate('market')" class="nav-item-mobile flex flex-col items-center gap-1 transition-all text-gray-400" data-page="market">
+                <i data-lucide="line-chart" class="w-6 h-6"></i>
+            </button>
+            <button onclick="navigate('portfolio')" class="nav-item-mobile flex flex-col items-center gap-1 transition-all text-gray-400" data-page="portfolio">
+                <i data-lucide="pie-chart" class="w-6 h-6"></i>
+            </button>
+            <button onclick="navigate('learn')" class="nav-item-mobile flex flex-col items-center gap-1 transition-all text-gray-400" data-page="learn">
+                <i data-lucide="book-open" class="w-6 h-6"></i>
+            </button>
+        </nav>
+    </div>
+
+    <script>
+        const COINGECKO_BASE = "https://api.coingecko.com/api/v3/simple/price";
+        const RSS_NEWS_BASE = "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms";
+        const RSS_JSON_API = "https://api.rss2json.com/v1/api.json";
+
+        const I18N = {
+            en: {
+                landing_tag: "Bharat's Leading Learning Platform", landing_hero_1: "Build your future,", landing_hero_2: "₹10 at a time.", 
+                landing_hero_desc: "Master the markets with our zero-risk simulator. Learn micro-investing fundamentals designed specifically for beginners.", no_risk: "100% Risk Free Demo",
+                landing_feat_1: "Real-Time Data", landing_feat_1_desc: "Practice with simulated live feeds for Gold and Stocks.",
+                landing_feat_2: "Knowledge Hub", landing_feat_2_desc: "Bite-sized lessons and quizzes to build confidence.",
+                landing_feat_3: "Badges", landing_feat_3_desc: "Earn rewards and track your progress as you learn.",
+                login_tagline: "Safe & Simple Micro-Investing", full_name: "Full Name", start_btn: "Start My Journey", disclaimer_note: "“Demo app. No real money involved.”",
+                nav_home: "Home", nav_invest: "Investments", nav_portfolio: "Portfolio", nav_knowledge: "Knowledge Hub", nav_logout: "Logout", nav_insights: "Live Insights",nav_dashboard: "Dashboard",nav_options: "Investments",nav_market: "Live Insights",nav_portfolio: "Portfolio",nav_learn: "Learn",catalog_title: "Investment Options",invest_in: "Invest in",
+                catalog_title: "Investment Options", invest_in: "Invest in", balance_label: "Demo Balance", welcome_back: "Welcome,", invested_label: "Invested", returns_label: "Returns",
+                btn_invest_now: "Invest Now", btn_portfolio: "Portfolio", reset_btn: "Reset Demo Account",
+                portfolio_title: "My Portfolio", no_investments: "You haven’t made any investments yet. Start with ₹10 to learn.", explore_btn: "Explore Options", est_portfolio_val: "Total Value", growth_label: "Growth", active_log: "Investment Log",
+                learn_header_title: "Investment Academy", learn_header_desc: "Learn the fundamentals of wealth building without a single Rupee of risk.", quiz_title: "Knowledge Check", quiz_reward_banner: "REWARD: ₹50", quiz_completed: "Quiz Completed!",
+                achievements_title: "Achievements", badge_first: "Pioneer", badge_knowledge: "Scholar", badge_wealth: "Wealthy",
+                market_sim_live: "Live Market Updates", distribution_label: "Portfolio Split", live_ticker: "Market Performance", market_news: "Live Feed", fear: "Fear", neutral: "Neutral", greed: "Greed", sentiment_title: "Sentiment", sentiment_desc: "Market Mood", est_val_text: "Value",
+                edu_use_label: "For Educational Use Only", live_data_label: "Live Market Data (Educational Use Only)",
+                school_title: "Deep Dive", fd_lesson_title: "Fixed Deposits (FD)", fd_lesson_content: "An FD is like lending money to a bank. In return, the bank guarantees you fixed interest. Safe.",
+                mf_lesson_title: "Mutual Funds (MF)", mf_lesson_content: "MFs pool money to buy stocks in top companies. Higher growth over time.",
+                compare_title: "Safety vs Returns", th_feature: "Metric", td_returns: "Returns", td_risk: "Risk", td_zero: "Very Low", td_market: "Variable",
+                live_data_label: "Live Market Data", simulated_portfolio_label: "Simulated Portfolio", practice_note: "This helps users practice safely before using real apps.",
+                future_scope_title: "Roadmap", future_scope_desc: "Integration with real accounts and live APIs in the future.", 
+                confirm_logout: "Are you sure you want to logout?", confirm_reset: "This will delete all progress. Continue?",
+                yes: "Yes, Proceed", no: "Cancel"
+            },
+            hi: {
+                landing_tag: "भारत का अग्रणी लर्निंग प्लेटफॉर्म", landing_hero_1: "अपना भविष्य बनाएं,", landing_hero_2: "सिर्फ ₹10 से।", 
+                landing_hero_desc: "हमारे शून्य-जोखिम सिम्युलेटर के साथ बाजार में महारत हासिल करें। शुरुआती लोगों के लिए विशेष रूप से डिजाइन किए गए सूक्ष्म-निवेश की बुनियादी बातें सीखें।", no_risk: "100% जोखिम मुक्त डेमो",
+                landing_feat_1: "रियल-टाइम डेटा", landing_feat_1_desc: "सोने और स्टॉक के लिए सिम्युलेटेड लाइव फीड के साथ अभ्यास करें।",
+                landing_feat_2: "ज्ञान केंद्र", landing_feat_2_desc: "आत्मविश्वास बढ़ाने के लिए छोटे पाठ और क्विज़।",
+                landing_feat_3: "बैज", landing_feat_3_desc: "सीखते समय पुरस्कार अर्जित करें और अपनी प्रगति को ट्रैक करें।",
+                login_tagline: "सुरक्षित और आसान सूक्ष्म-निवेश", full_name: "पूरा नाम", start_btn: "सफर शुरू करें", disclaimer_note: "“डेमो ऐप। कोई असली पैसा नहीं।”",
+                nav_home: "मुख्य", nav_invest: "निवेश", nav_portfolio: "पोर्टफोलियो", nav_knowledge: "ज्ञान केंद्र", nav_logout: "लॉगआउट", nav_insights: "लाइव अपडेट",
+                nav_dashboard: "डैशबोर्ड",nav_options: "निवेश विकल्प",nav_market: "लाइव मार्केट",nav_portfolio: "पोर्टफोलियो",nav_learn: "सीखें",catalog_title: "निवेश विकल्प",invest_in: "निवेश करें",
+                catalog_title: "निवेश विकल्प", invest_in: "निवेश करें", balance_label: "डेमो बैलेंस", welcome_back: "स्वागत है,", invested_label: "निवेश किया", returns_label: "रिटर्न",
+                btn_invest_now: "अभी निवेश करें", btn_portfolio: "पोर्टफोलियो", reset_btn: "डेमो अकाउंट रीसेट करें",
+                portfolio_title: "मेरा पोर्टफोलियो", no_investments: "आपने अभी तक कोई निवेश नहीं किया है। ₹10 से शुरुआत करें।", explore_btn: "विकल्प देखें", est_portfolio_val: "कुल मूल्य", growth_label: "बढ़त", active_log: "निवेश लॉग",
+                learn_header_title: "इन्वेस्टमेंट एकेडमी", learn_header_desc: "बिना किसी जोखिम के धन निर्माण की बुनियादी बातें सीखें।", quiz_title: "ज्ञान की जांच", quiz_reward_banner: "इनाम: ₹50", quiz_completed: "क्विज़ पूरा हुआ!",
+                achievements_title: "उपलब्धियां", badge_first: "पायनियर", badge_knowledge: "विद्वान", badge_wealth: "धनी",
+                market_sim_live: "लाइव मार्केट अपडेट", distribution_label: "पोर्टफोलियो वितरण", live_ticker: "मार्केट प्रदर्शन", market_news: "लाइव फीड", fear: "डर", neutral: "सामान्य", greed: "लालच", sentiment_title: "सेंटीमेंट", sentiment_desc: "बाजार का मूड", est_val_text: "मूल्य",
+                edu_use_label: "केवल शैक्षिक उपयोग के लिए", live_data_label: "लाइव मार्केट डेटा (केवल शैक्षिक उपयोग)",
+                school_title: "डीप डाइव", fd_lesson_title: "फिक्स्ड डिपॉजिट (FD)", fd_lesson_content: "FD बैंक को पैसा उधार देने जैसा है। बदले में, बैंक गारंटीकृत ब्याज देता है। सुरक्षित।",
+                mf_lesson_title: "म्यूचुअल फंड (MF)", mf_lesson_content: "MF शीर्ष कंपनियों के शेयर खरीदने के लिए पैसा इकट्ठा करते हैं।",
+                compare_title: "सुरक्षा बनाम रिटर्न", th_feature: "पैमाना", td_returns: "रिटर्न", td_risk: "जोखिम", td_zero: "बहुत कम", td_market: "परिवर्तनशील",
+                live_data_label: "लाइव मार्केट डेटा", simulated_portfolio_label: "सिम्युलेटेड पोर्टफोलियो", practice_note: "यह उपयोगकर्ताओं को सुरक्षित रूप से अभ्यास करने में मदद करता है।",
+                future_scope_title: "रोडमैप", future_scope_desc: "भविष्य में वास्तविक खातों और लाइव एपीआई के साथ एकीकरण।", 
+                confirm_logout: "क्या आप लॉगआउट करना चाहते हैं?", confirm_reset: "यह आपकी सारी प्रगति हटा देगा। जारी रखें?",
+                yes: "हाँ, जारी रखें", no: "रद्द करें"
+            }
+        };
+
+        const ASSETS_INFO = [
+            { id: 'fd', en_title: 'Fixed Deposit', hi_title: 'फिक्स्ड डिपॉजिट', risk: 'Very Low', chartColor: '#10B981', returns: '5% yearly', icon: '🏦' },
+            { id: 'gold', en_title: 'Gold Savings', hi_title: 'स्वर्ण बचत', risk: 'Low', chartColor: '#F59E0B', returns: '8% yearly', icon: '🪙' },
+            { id: 'index', en_title: 'Index Fund', hi_title: 'इंडेक्स फंड', risk: 'Medium-Low', chartColor: '#3B82F6', returns: '12% yearly', icon: '📈' }
+        ];
+
+        const LESSONS_DATA = [
+            { en_title: "What is Investing?", hi_title: "निवेश क्या है?", en_content: "Investing is putting money to work today for a better tomorrow.", hi_content: "निवेश आज के पैसे को कल के लिए काम पर लगाना है।" },
+            { en_title: "Compound Interest", hi_title: "चक्रवृद्धि ब्याज", en_content: "Earning returns on your existing returns to build wealth.", hi_content: "संपत्ति बनाने के लिए अपने मौजूदा रिटर्न पर रिटर्न कमाना।" }
+        ];
+
+        const QUIZ_DATA = {
+            en: { question: "Which is safest for beginners?", options: ["Index Fund", "Fixed Deposit", "Gold"], correct: 1 },
+            hi: { question: "शुरुआत के लिए सबसे सुरक्षित क्या है?", options: ["इंडेक्स फंड", "फिक्स्ड डिपॉजिट", "सोना"], correct: 1 }
+        };
+
+        let currentLang = 'en';
+        let user = { name: '', balance: 1000, totalInvested: 0, returns: 0, quizTaken: false };
+        let investments = [];
+        let selectedAsset = null;
+        let isFetching = false;
+        let marketFeed = { tickers: [], news: [], sentiment: 50 };
+
+        function saveToStorage() { localStorage.setItem('nivesh_easy_v5', JSON.stringify({ user, investments, currentLang })); }
+        
+        function loadFromStorage() {
+            const saved = localStorage.getItem('nivesh_easy_v5');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                user = parsed.user; investments = parsed.investments; currentLang = parsed.currentLang;
+                if (user.name) {
+                    showApp();
+                    navigate('dashboard');
+                }
+            }
+        }
+
+        function showLandingPage() {
+            document.getElementById('landing-page').classList.remove('hidden');
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('app-layout').classList.add('hidden');
+        }
+
+        function showLoginPage() {
+            document.getElementById('landing-page').classList.add('hidden');
+            document.getElementById('login-page').classList.remove('hidden');
+        }
+
+        function showApp() {
+            document.getElementById('landing-page').classList.add('hidden');
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('app-layout').classList.remove('hidden');
+            updateUI(); applyTranslations(); updateMarketData();
+        }
+
+        // --- CUSTOM MODAL HANDLER ---
+        function showCustomModal(title, desc, icon, iconColorClass, action) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-desc').innerText = desc;
+            document.getElementById('modal-icon').className = `w-8 h-8`;
+            document.getElementById('modal-icon-container').className = `w-16 h-16 rounded-3xl flex items-center justify-center mx-auto mb-4 ${iconColorClass}`;
+            document.getElementById('modal-confirm-btn').className = `py-4 rounded-2xl text-white font-bold active:scale-95 transition-all ${iconColorClass.replace('bg-', 'bg-').replace('100', '500')}`;
+            
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            confirmBtn.onclick = () => {
+                action();
+                closeCustomModal();
+            };
+            
+            document.getElementById('custom-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeCustomModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        function resetDemo() {
+            showCustomModal(
+                I18N[currentLang].reset_btn,
+                I18N[currentLang].confirm_reset,
+                'refresh-ccw',
+                'bg-orange-100 text-orange-600',
+                () => {
+                    localStorage.removeItem('nivesh_easy_v5');
+                    location.reload();
+                }
+            );
+        }
+
+        function logout() {
+            showCustomModal(
+                I18N[currentLang].nav_logout,
+                I18N[currentLang].confirm_logout,
+                'log-out',
+                'bg-red-100 text-red-600',
+                () => {
+                    user.name = ''; 
+                    saveToStorage();
+                    showLandingPage();
+                }
+            );
+        }
+
+        function toggleUserMenu(event) {
+            event.stopPropagation();
+            const dropdown = document.getElementById('user-dropdown');
+            dropdown.classList.toggle('hidden');
+            dropdown.classList.toggle('show');
+        }
+
+        function closeUserMenu() {
+            const dropdown = document.getElementById('user-dropdown');
+            dropdown.classList.add('hidden');
+            dropdown.classList.remove('show');
+        }
+
+        window.onclick = function(event) {
+            if (!event.target.closest('#account-trigger') && !event.target.closest('#user-dropdown')) {
+                closeUserMenu();
+            }
+        }
+
+        async function updateMarketData() {
+            if (isFetching) return;
+            isFetching = true;
+            const refreshIcon = document.querySelector('#refresh-btn i');
+            const updateText = document.getElementById('last-updated-text');
+            
+            if (refreshIcon) refreshIcon.classList.add('animate-spin');
+            if (updateText) updateText.innerText = currentLang === 'en' ? "Syncing..." : "सिंक हो रहा है...";
+            
+            try {
+                const ts = Date.now();
+                const coinRes = await fetch(`${COINGECKO_BASE}?ids=pax-gold,bitcoin,ethereum&vs_currencies=inr&_ts=${ts}`);
+                if (coinRes.ok) {
+                    const coinData = await coinRes.json();
+                    marketFeed.tickers = [
+                        { name: 'Gold Index', val: '₹' + Math.round(coinData['pax-gold'].inr / 3).toLocaleString(), chg: 0.12, icon: '🪙' },
+                        { name: 'Index BTC', val: '₹' + Math.round(coinData['bitcoin'].inr).toLocaleString(), chg: -0.4, icon: '📈' },
+                        { name: 'Market ETH', val: '₹' + Math.round(coinData['ethereum'].inr).toLocaleString(), chg: 1.1, icon: '📉' }
+                    ];
+                }
+
+                const rssUrl = `${RSS_NEWS_BASE}?v=${ts}`;
+                const newsRes = await fetch(`${RSS_JSON_API}?rss_url=${encodeURIComponent(rssUrl)}&_ts=${ts}`);
+                
+                if (newsRes.ok) {
+                    const d = await newsRes.json();
+                    if (d.items && d.items.length > 0) {
+                        const shuffled = d.items.sort(() => Math.random() - 0.5);
+                        marketFeed.news = shuffled.slice(0, 5).map(i => i.title);
+                    }
+                }
+
+                if (updateText) updateText.innerText = (currentLang === 'en' ? "Synced: " : "सिंक: ") + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            } catch (e) {
+                marketFeed.tickers = [{ name: 'Gold India', val: '₹74,200', chg: 0.1, icon: '🪙' }, { name: 'Market', val: '₹22,450', chg: -0.2, icon: '📈' }];
+                marketFeed.news = ["Indian markets steady.", "Gold reaches consolidation phase.", "Micro-investing trends upward in Bharat."];
+                if (updateText) updateText.innerText = "Simulated Live";
+            }
+            isFetching = false;
+            if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+            renderMarketPage();
+        }
+
+        function toggleLanguage() { 
+            currentLang = currentLang === 'en' ? 'hi' : 'en'; 
+            applyTranslations(); 
+            saveToStorage(); 
+            const activePage = document.querySelector('.page-content.active');
+            if (activePage) navigate(activePage.id.replace('page-',''));
+        }
+        
+        function applyTranslations() {
+            const bundle = I18N[currentLang];
+            document.querySelectorAll('[data-i18n]').forEach(el => { 
+                const key = el.getAttribute('data-i18n'); 
+                if (bundle[key]) el.innerText = bundle[key]; 
+            });
+            document.getElementById('lang-btn-text').innerText = currentLang === 'en' ? 'हिंदी' : 'English';
+            document.getElementById('landing-lang-btn').innerText = currentLang === 'en' ? 'हिंदी' : 'English';
+            document.getElementById('mobile-lang-btn').innerText = currentLang === 'en' ? 'HI' : 'EN';
+            document.getElementById('dropdown-lang-text').innerText = currentLang === 'en' ? 'Switch to Hindi' : 'हिंदी में बदलें';
+        }
+
+        function navigate(pageId) {
+            document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
+            const target = document.getElementById(`page-${pageId}`); if (target) target.classList.add('active');
+            
+            document.querySelectorAll('.nav-item-desktop, .nav-item-mobile').forEach(btn => {
+                const isMatch = btn.getAttribute('data-page') === pageId;
+                if (btn.classList.contains('nav-item-desktop')) {
+                    btn.classList.toggle('active-nav-desktop', isMatch);
+                    if (!isMatch) btn.classList.add('text-gray-400'); else btn.classList.remove('text-gray-400');
+                } else {
+                    btn.classList.toggle('active-nav-mobile', isMatch);
+                    if (!isMatch) btn.classList.add('text-gray-400'); else btn.classList.remove('text-gray-400');
+                }
+            });
+
+            const titleHeader = document.getElementById('page-title-header');
+            if (titleHeader) {
+                const bundle = I18N[currentLang];
+                if (pageId === 'options') titleHeader.innerText = bundle.catalog_title;
+                else if (pageId === 'invest_form') titleHeader.innerText = bundle.invest_in + " " + (selectedAsset ? selectedAsset[currentLang + '_title'] : "");
+                else titleHeader.innerText = bundle[`nav_${pageId}`] || pageId;
+            }
+
+            if (pageId === 'options') renderCatalog();
+            if (pageId === 'portfolio') renderPortfolio();
+            if (pageId === 'market') renderMarketPage();
+            if (pageId === 'learn') renderLessons();
+            lucide.createIcons();
+        }
+
+        function renderMarketPage() {
+            const ticker = document.getElementById('market-ticker-container');
+            const feed = document.getElementById('news-feed');
+            const needle = document.getElementById('sentiment-needle');
+            if (!ticker) return;
+            if (needle) needle.style.left = `60%`;
+            ticker.innerHTML = marketFeed.tickers.map(t => `
+                <div class="bg-white p-6 rounded-[2rem] border border-gray-100 flex items-center justify-between shadow-sm">
+                    <div class="flex items-center gap-4">
+                        <div class="text-2xl">${t.icon}</div>
+                        <div>
+                            <p class="font-black text-gray-900 text-xs">${t.name}</p>
+                            <p class="text-[9px] font-black uppercase ${t.chg >= 0 ? 'text-green-600' : 'text-red-500'}">${t.chg >= 0 ? '+' : ''}${t.chg}%</p>
+                        </div>
+                    </div>
+                    <div class="font-black text-[#1F3C88] text-sm">${t.val}</div>
+                </div>`).join('');
+
+            if (feed) feed.innerHTML = marketFeed.news.map(n => `<div class="flex gap-4"><div class="w-1 h-auto bg-white/20 rounded-full"></div><p class="text-sm font-semibold opacity-90">${n}</p></div>`).join('');
+            lucide.createIcons();
+        }
+
+        function renderCatalog() {
+            const container = document.getElementById('catalog-container');
+            if (!container) return;
+            container.innerHTML = ASSETS_INFO.map(opt => `
+                <div onclick="openInvestForm('${opt.id}')" class="bg-white p-6 rounded-[2.5rem] border border-gray-100 shadow-sm hover:shadow-xl transition-all cursor-pointer group">
+                    <div class="text-4xl bg-gray-50 w-16 h-16 rounded-[1.25rem] flex items-center justify-center mb-6">${opt.icon}</div>
+                    <h3 class="font-black text-xl text-gray-900">${opt[currentLang + '_title']}</h3>
+                    <p class="text-[10px] font-black text-green-600 uppercase tracking-widest mt-1">~${opt.returns} Returns</p>
+                    <button class="w-full py-4 rounded-2xl bg-blue-50 text-[#1F3C88] font-black mt-6 group-hover:bg-[#1F3C88] group-hover:text-white transition-all">
+                        ${I18N[currentLang].btn_invest_now}
+                    </button>
+                </div>`).join('');
+        }
+
+        function renderPortfolio() {
+            const empty = document.getElementById('portfolio-empty');
+            const data = document.getElementById('portfolio-data');
+            const list = document.getElementById('investment-list');
+            if (investments.length === 0) { empty.classList.remove('hidden'); data.classList.add('hidden'); }
+            else {
+                empty.classList.add('hidden'); data.classList.remove('hidden');
+                document.getElementById('port-total-value').innerText = (user.totalInvested + user.returns).toFixed(2);
+                document.getElementById('port-total-profit').innerText = user.returns.toFixed(2);
+                const totals = { fd: 0, gold: 0, index: 0 };
+                investments.forEach(inv => totals[inv.id_asset] += inv.amount);
+                const total = user.totalInvested || 1;
+                document.getElementById('distribution-bar').innerHTML = ASSETS_INFO.map(a => `<div class="chart-segment h-full" style="width: ${(totals[a.id]/total)*100}%; background-color: ${a.chartColor}"></div>`).join('');
+                list.innerHTML = investments.map(inv => `
+                    <div class="bg-white p-5 rounded-[1.75rem] border border-gray-100 flex items-center justify-between shadow-sm">
+                        <div class="flex items-center gap-4"><div class="text-3xl">${inv.icon}</div><p class="font-black text-gray-900 text-sm">${inv[currentLang + '_title']}</p></div>
+                        <div class="text-right"><p class="font-black text-gray-400 text-xs">₹${inv.amount}</p><p class="text-[9px] text-green-600 font-black">₹${inv.estimatedValue.toFixed(2)}</p></div>
+                    </div>`).join('');
+            }
+        }
+
+        function renderLessons() {
+            const container = document.getElementById('lessons-container');
+            if (container) container.innerHTML = LESSONS_DATA.map(l => `<div class="bg-white p-8 rounded-[2.5rem] border-t-4 border-[#1F3C88] shadow-sm"><h3 class="font-black text-xl text-[#1F3C88] mb-4">${l[currentLang + '_title']}</h3><p class="text-gray-600 font-medium">${l[currentLang + '_content']}</p></div>`).join('');
+            renderQuiz();
+        }
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-content');
+            if (!container) return;
+            if (user.quizTaken) container.innerHTML = `<div class="text-center py-6"><h4 class="font-black text-[#1F3C88] text-xl">${I18N[currentLang].quiz_completed}</h4></div>`;
+            else {
+                const data = QUIZ_DATA[currentLang];
+                container.innerHTML = `<p class="font-bold text-lg mb-8 text-gray-800">${data.question}</p><div class="grid gap-3">${data.options.map((opt, i) => `<button onclick="handleAnswer(${i})" class="w-full p-5 text-left border-2 border-gray-100 rounded-2xl font-bold text-gray-700 active:scale-95 transition-all">${opt}</button>`).join('')}</div>`;
+            }
+            lucide.createIcons();
+        }
+
+        function handleAnswer(index) {
+            if (index === QUIZ_DATA[currentLang].correct) {
+                user.balance += 50; user.quizTaken = true; showNotification("Correct! ₹50 rewarded.");
+                updateUI(); saveToStorage(); renderQuiz();
+            } else showNotification("Try again!");
+        }
+
+        function openInvestForm(assetId) { selectedAsset = ASSETS_INFO.find(o => o.id === assetId); document.getElementById('form-asset-title').innerText = selectedAsset[currentLang + '_title']; document.getElementById('invest-amount-input').value = ''; navigate('invest_form'); }
+        
+        function updateEstimation() {
+            const amount = parseFloat(document.getElementById('invest-amount-input').value) || 0;
+            const rate = parseFloat(selectedAsset.returns) / 100;
+            document.getElementById('estimated-return').innerText = (amount * (1 + rate)).toFixed(2);
+        }
+
+        function confirmInvestment() {
+            const amountInput = document.getElementById('invest-amount-input');
+            const amount = parseFloat(amountInput.value);
+            if (!amount || amount < 10) return showNotification("Min ₹10");
+            if (amount > user.balance) return showNotification("Low Balance");
+            const est = amount * (1 + (parseFloat(selectedAsset.returns)/100));
+            investments.unshift({ id: Date.now(), id_asset: selectedAsset.id, icon: selectedAsset.icon, en_title: selectedAsset.en_title, hi_title: selectedAsset.hi_title, amount, estimatedValue: est });
+            user.balance -= amount; user.totalInvested += amount; user.returns += (est - amount);
+            updateUI(); saveToStorage(); showNotification("Success!"); navigate('portfolio');
+        }
+
+        function updateUI() {
+            document.querySelectorAll('.user-balance-text').forEach(el => el.innerText = user.balance.toLocaleString('en-IN'));
+            if (document.getElementById('user-invested-text')) document.getElementById('user-invested-text').innerText = user.totalInvested.toLocaleString('en-IN');
+            if (document.getElementById('user-profit-text')) document.getElementById('user-profit-text').innerText = user.returns.toFixed(2);
+            document.getElementById('user-display-name').innerText = user.name;
+            document.getElementById('dropdown-user-name').innerText = user.name || "Investor";
+            document.getElementById('user-avatar').innerText = user.name ? user.name[0].toUpperCase() : 'U';
+            if (investments.length > 0) document.getElementById('badge-first-step').classList.replace('badge-locked', 'badge-unlocked');
+            if (user.quizTaken) document.getElementById('badge-knowledge').classList.replace('badge-locked', 'badge-unlocked');
+        }
+
+        function startMarketSimulation() {
+            setInterval(() => {
+                const fluctuation = (Math.random() * 0.1 - 0.04) / 100;
+                if (investments.length > 0) {
+                    let totalDelta = 0;
+                    investments.forEach(inv => {
+                        const delta = inv.amount * fluctuation;
+                        inv.estimatedValue += delta;
+                        totalDelta += delta;
+                    });
+                    user.returns += totalDelta;
+                }
+                const trendEl = document.getElementById('market-trend');
+                if(trendEl) {
+                    const isUp = fluctuation >= 0;
+                    trendEl.className = `flex items-center gap-1 font-black text-xs ${isUp ? 'text-green-600' : 'text-red-500'}`;
+                    trendEl.innerHTML = `<i data-lucide="${isUp ? 'trending-up' : 'trending-down'}" class="w-3.5 h-3.5"></i><span>${(fluctuation * 100).toFixed(2)}%</span>`;
+                    lucide.createIcons();
+                }
+                updateUI();
+            }, 6000);
+        }
+
+        function showNotification(msg) { const toast = document.getElementById('notification-toast'); toast.querySelector('#notification-text').innerText = msg; toast.classList.remove('hidden'); setTimeout(() => toast.classList.add('hidden'), 3000); }
+
+        document.getElementById('login-form').onsubmit = (e) => {
+            e.preventDefault();
+            user.name = document.getElementById('user-name-input').value.trim();
+            saveToStorage();
+            showApp();
+            navigate('dashboard');
+        };
+
+        window.onload = () => { 
+            lucide.createIcons(); 
+            applyTranslations(); 
+            loadFromStorage(); 
+            startMarketSimulation(); 
+        };
+    </script>
+</body>
+</html>
